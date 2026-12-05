@@ -3,13 +3,30 @@
 | | |
 |---|---|
 | **Board** | 5 × 7 cm double-sided plated perfboard, 18 × 24 holes (columns **1–18**, rows **A–X**, as printed on the board) |
-| **Status** | planned 2026-10-24 · not built |
+| **Status** | planned 2026-10-24 · **soldered 2026-11-17**, with the ports in different columns from the plan (see [As built](#as-built-2026-11-17)) · **not working yet**: a 3V3–GND short is being traced |
 | **Firmware** | unchanged (v0.3.2): I2C SDA = GPIO21, SCL = GPIO22, PIR = GPIO33 |
 
 ## Concept
 - The perfboard carries only the **ESP32 (in female headers)**, four **bus lines** and **keyed JST-XH connectors**.
 - The OLED, BH1750, BME280 and PIR connect by **crimped leads**, so each can face outward or sit away from the ESP32's heat in the enclosure.
 - All three I2C ports are identical. Pin 1 = **GND**, 2 = **3V3**, 3 = **SDA**, 4 = **SCL** (Qwiic order), so any sensor fits any port.
+
+## As built (2026-11-17)
+The board was soldered with the ports in different columns from the plan. Everything not listed here follows the plan below. *This table was read from bench photos: confirm it against the board once the board works.*
+
+| Item | Plan | As built |
+|---|---|---|
+| PIR port (XH-3) | W16–W18 | **W1–W3**: W1 GND, W2 OUT, W3 **5 V** |
+| I2C ports (XH-4) | columns 1–4, 6–9, 11–14 | **columns 5–8, 10–13, 15–18**. Pin order unchanged: GND, 3V3, SDA, SCL from the lower column |
+| Port jumpers (front) | black / red / blue / yellow | **white** GND → row Q, red 3V3 → row P, blue SDA → row O, yellow SCL → row N, each in its own column |
+| PIR wires (back, insulated) | B7 → W17 green, B15 → W18 orange | B7 (D33) → **W2** green, B15 (VIN) → **W3** red. This red wire carries **5 V**, unlike the red 3V3 jumpers |
+| GND and 3V3 tie-ins | front jumpers M14 → Q15 and M15 → P10 | short insulated wires on the **back** near columns 14–16. **To be moved to the front**: on the back they cross bare bus wires |
+| SDA tie-in | bridge L5–M5, jumper M5 → O5 | blue diagonal jumper on the front, from M5 to the SDA bus at column 1 |
+| 100 nF | P18–Q18 | at the column-18 edge, across the 3V3 and GND buses |
+| 10 µF (EN) | flat under the ESP32, C1 / C3 | on the back along the bottom edge, legs to B1 (EN) and B14 (GND), taped |
+
+- In the lead, continuity and power-up sections below, read **W16 / W17 / W18 as W1 / W2 / W3**.
+- **Open fault:** after reflowing the open joints, a current-limited supply shows a short between the 3V3 and GND buses. See [docs/build-log.md](../../../docs/build-log.md) (2026-11-17) for the tests so far and the isolation plan.
 
 ## Safety
 - **Unplug USB** before soldering, rewiring or plugging leads in.
@@ -27,6 +44,7 @@
    - **B1 = EN, B15 = VIN**
 
 ## Hole map
+*Planned layout. For the built board, apply the changes under [As built](#as-built-2026-11-17).*
 ```
 col:  1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18
  X    ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·   ·        (top edge)
@@ -48,6 +66,8 @@ col:  1   2   3   4   5   6   7   8   9   10  11  12  13  14  15  16  17  18
 - **Dry-fit all four XH headers together before soldering any of them.**
 
 ## Connection list
+*Planned layout. For the built board, apply the changes under [As built](#as-built-2026-11-17).*
+
 **Rules:**
 - Bus runs are **bare wire on the back**.
 - Every other wire that crosses a bus or runs a long way is **insulated**.
@@ -122,6 +142,17 @@ Dupont housings aren't keyed: mark pin 1 on every housing with a paint-pen dot. 
 6. **100 nF** (#14), **10 µF** + its ground wire (#15–16), **PIR** wires (#18–19).
 7. Inspect every joint under the microscope: shiny cones, no bridges between neighbours.
 
+### How to lay a bus run and make a bridge
+**Bus run** (rows N, O, P, Q, back side). These rows are empty: the bus doesn't touch the header joints in rows L and B.
+1. Strip ~6 cm of solid wire and straighten it by pulling both ends with pliers.
+2. Push one end through hole **1** of the row, from front to back. Lay the wire flat along the row's pads on the back.
+3. Solder the end pad, then pad 18, then every ~3rd pad in between: heat the pad and wire together, feed a little solder, remove.
+4. Trim the excess. **Beep-test against the neighbouring bus before laying the next one**: the rows are only 2.54 mm apart.
+
+**Bridge** (e.g. L2–M2–N2). Lay a short bare offcut (a resistor leg) across the pads and solder each one; that's more reliable than a pure solder blob. The header joint at L2 just gets reheated with the offcut in it.
+
+**Jumper** (e.g. M5 → O5): insulated wire on the front, ends pushed through both holes, soldered on the back. At the start end it joins the bridge to the header pin; at the other end it joins the bus.
+
 ## Continuity checks (no power, no ESP32, no leads)
 - [ ] GND bus ↔ 3V3 bus: **no** beep
 - [ ] SDA ↔ SCL, and each of them ↔ GND / 3V3: **no** beep
@@ -132,6 +163,14 @@ Dupont housings aren't keyed: mark pin 1 on every housing with a paint-pen dot. 
 - [ ] B14 ↔ Q: no beep yet. The two ESP32 GND pins (L14, B14) are only joined through the ESP32 itself; with it plugged in, they beep
 - [ ] B1 ↔ B14: no steady beep (a short chirp is the 10 µF charging)
 - [ ] Neighbouring pins in rows L and B: no beep unless listed above
+
+## Pre-power test (bench supply, before the ESP32 goes in)
+Added after the build. A multimeter can miss a short; a current-limited supply can't.
+1. ESP32 **out**, no leads. Set the supply to **3.3 V** and the current limit to about **0.15 A** before connecting anything.
+2. Push a male-to-male jumper into socket **L15** (3V3) and another into **L14** (GND). Clip the supply to their free ends, taped down away from the board, so a clip can't touch a bare bus.
+3. Output on. **Expect 0.000 A** (a brief blip is the capacitor charging), and **3.3 V** between the 3V3 and GND pins of every I2C port. 0 A with no voltage at a port means an open joint, not a pass.
+4. Repeat at **5.0 V** from socket **B15** (VIN) to L14, then B15 to L15. Both must show 0.000 A.
+5. Any current: output off. Find it by lifting one connection at a time (capacitor leg, a tie-in, one port jumper) and re-testing, not by looking.
 
 ## First power-up
 1. ESP32 plugged in, **no leads**, USB from the wall charger.

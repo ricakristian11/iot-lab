@@ -83,3 +83,20 @@ Added ArduinoOTA, started only after Wi-Fi connects. Firmware now updates from t
 - 0 `status offline`; every `meta` reported `"reset":"poweron"` (the one boot when it was moved to the charger), so no reboots.
 - `uptime_s` 480 → 96,000; heap 206,956 → 208,592 bytes (no leak); RSSI settled around −26 dBm next to the extender.
 - Cleared for the move to perfboard.
+
+## 2026-11-17 — Perfboard build: pre-power tests and a 3V3–GND short (open)
+- Soldered the esp32-01 perfboard. The ports ended up in different columns from the plan ([as-built table](../sketches/home/03-bedroom-node/perfboard.md#as-built-2026-11-17)).
+- **Pre-power test:** ESP32 out, bench supply at 3.3 V with a low current limit, fed through jumper wires in the header's 3V3 and GND sockets. A clean board draws 0.000 A.
+- **False alarm:** 0.14 A that came and went, with no continuity beep, and conduction starting at about 0.6–0.7 V. It stopped once the test leads were kept apart with paper: one had been touching a bare bus wire. Not fully explained.
+- **Wrong part:** a 100 µF electrolytic was fitted where the plan calls for 100 nF (a "104" ceramic). It made resistance readings climb and jump. Swapped.
+- **Solder bridge:** the first power-up with the ESP32 gave port voltages that didn't match the plan. Inspection found a blob joining the 3V3 tie-in wire to the GND bus. Cleared with wick.
+- **Open joints:** after that, only 1 of 3 ports had 3V3 and 3 of 4 GND pins reached the header. Many joints had wetted the jumper end but not the bus wire next to it. Reflowed all of them.
+- **Current state:** after the rework the supply shows 0.74 A at 3.2 V, so 3V3 and GND are shorted somewhere. Not visible by inspection.
+- **Next:** isolate it by lifting one connection at a time and re-testing (capacitor leg, GND tie-in wire, then each port's 3V3 jumper). Then move both tie-in wires to the front of the board.
+
+**Lessons**
+- Check the unit prefix before fitting a capacitor: nF, not µF.
+- On the supply, 0 A can mean "no short" or "open joint". Confirm the voltage arrives at the far end.
+- Tie-in wires don't belong on the back, where they cross bare buses. Insulation burns through during rework.
+- Reflowing many joints can create new bridges: re-run every "must not connect" check afterwards.
+- Set the current limit before each test. With the limit too high, the supply fed 0.74 A into the short.
