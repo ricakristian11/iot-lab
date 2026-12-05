@@ -26,6 +26,7 @@ The board was soldered with the ports in different columns from the plan. Everyt
 | 10 µF (EN) | flat under the ESP32, C1 / C3 | on the back along the bottom edge, legs to B1 (EN) and B14 (GND), taped |
 
 - In the lead, continuity and power-up sections below, read **W16 / W17 / W18 as W1 / W2 / W3**.
+- **Photos:** [dry fit](../../../docs/img/2026-10-24-perfboard-dry-fit.jpg) · [front, as built](../../../docs/img/2026-11-17-perfboard-front.jpg) · [back, as built](../../../docs/img/2026-11-17-perfboard-back.jpg).
 - **Open fault:** after reflowing the open joints, a current-limited supply shows a short between the 3V3 and GND buses. See [docs/build-log.md](../../../docs/build-log.md) (2026-11-17) for the tests so far and the isolation plan.
 
 ## Safety

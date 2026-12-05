@@ -4,7 +4,9 @@ A home IoT system built from scratch: ESP32 sensor nodes publish over MQTT to a 
 
 **Sister repos:** **garage-lab** (car repair SOPs, OBD-II and read-only CAN tools) · **bench-lab** (repair bench: SOPs, scripts and case studies for hardware fixes).
 
-> Photos of the hardware and dashboard go in [`docs/img/`](docs/img/).
+![Dashboard: Climate page with the bedroom gauges and history chart](docs/img/dashboard-climate.png)
+
+> More photos and screenshots: [`docs/img/`](docs/img/).
 
 ## Architecture
 

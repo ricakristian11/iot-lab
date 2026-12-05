@@ -44,4 +44,4 @@ Plugged every new module's jumpers into the **same strips as the BME280's wires*
 
 ## Evidence
 - Serial logs from `tools/i2c-scanner` (before/after).
-- Breadboard photos → `docs/img/2026-10-21-i2c-*.jpg`.
+- Breadboard photos: [the full breadboard](../img/2026-10-21-i2c-breadboard.jpg), [the BH1750 on its jumpers](../img/2026-10-21-i2c-bh1750-jumpers.jpg).

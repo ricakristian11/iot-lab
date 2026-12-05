@@ -91,7 +91,7 @@ Added ArduinoOTA, started only after Wi-Fi connects. Firmware now updates from t
 - **Wrong part:** a 100 µF electrolytic was fitted where the plan calls for 100 nF (a "104" ceramic). It made resistance readings climb and jump. Swapped.
 - **Solder bridge:** the first power-up with the ESP32 gave port voltages that didn't match the plan. Inspection found a blob joining the 3V3 tie-in wire to the GND bus. Cleared with wick.
 - **Open joints:** after that, only 1 of 3 ports had 3V3 and 3 of 4 GND pins reached the header. Many joints had wetted the jumper end but not the bus wire next to it. Reflowed all of them.
-- **Current state:** after the rework the supply shows 0.74 A at 3.2 V, so 3V3 and GND are shorted somewhere. Not visible by inspection.
+- **Current state:** after the rework the supply shows 0.74 A at 3.2 V ([photo](img/2026-11-17-bench-supply-short.jpg)), so 3V3 and GND are shorted somewhere. Not visible by inspection ([front](img/2026-11-17-perfboard-front.jpg), [back](img/2026-11-17-perfboard-back.jpg)).
 - **Next:** isolate it by lifting one connection at a time and re-testing (capacitor leg, GND tie-in wire, then each port's 3V3 jumper). Then move both tie-in wires to the front of the board.
 
 **Lessons**
